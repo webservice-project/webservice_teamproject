@@ -1,5 +1,7 @@
+
 package com.freshkeep.backend.shopping;
 
+import com.freshkeep.backend.member.Member;
 import jakarta.persistence.*;
 
 @Entity
@@ -11,24 +13,30 @@ public class ShoppingItem {
     private Long id;
 
     @Column(nullable = false)
-    private String name;          // 장볼 품목명 (예: 서울우유, 양파)
+    private String name;
+
+    private String reason;
 
     @Column(nullable = false)
-    private int quantity;         // 구매 수량 (기본 1)
+    private boolean purchased;
 
-    private String reason;        // 사유 (예: "유통기한 만료", "레시피 부족 재료", "직접 추가")
-
-    @Column(nullable = false)
-    private boolean purchased;    // 구매 완료 체크 여부
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member member;
 
     protected ShoppingItem() {
     }
 
-    public ShoppingItem(String name, int quantity, String reason, boolean purchased) {
+    public ShoppingItem(
+            String name,
+            String reason,
+            boolean purchased,
+            Member member
+    ) {
         this.name = name;
-        this.quantity = quantity;
         this.reason = reason;
         this.purchased = purchased;
+        this.member = member;
     }
 
     public Long getId() {
@@ -39,10 +47,6 @@ public class ShoppingItem {
         return name;
     }
 
-    public int getQuantity() {
-        return quantity;
-    }
-
     public String getReason() {
         return reason;
     }
@@ -51,13 +55,16 @@ public class ShoppingItem {
         return purchased;
     }
 
+    public Member getMember() {
+        return member;
+    }
+
     public void togglePurchased() {
         this.purchased = !this.purchased;
     }
 
-    public void update(String name, int quantity, String reason) {
+    public void update(String name, String reason) {
         this.name = name;
-        this.quantity = quantity;
         this.reason = reason;
     }
 }
